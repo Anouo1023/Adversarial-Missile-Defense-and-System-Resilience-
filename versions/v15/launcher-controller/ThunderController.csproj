@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- USBLib.DLL 是 32-bit (x86) 組件，專案必須強制用 x86 編譯，
+         否則在 64-bit Windows 上以 Any CPU 執行會出現
+         System.BadImageFormatException -->
+    <PlatformTarget>x86</PlatformTarget>
+    <Platforms>x86</Platforms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 沿用原本 repo 裡的 USBLib.DLL，路徑請依實際存放位置調整 -->
+    <Reference Include="USBLib">
+      <HintPath>lib\USBLib.DLL</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>
