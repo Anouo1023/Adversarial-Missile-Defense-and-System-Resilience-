@@ -7,26 +7,21 @@
 ## 🎥 飛彈防禦影片
 
 <div align="center">
-<table>
-<tr>
-<td align="center" width="50%">
 
 **無鋪設機場圖，防禦成功**
 [![飛彈防禦，無鋪設機場圖，防禦成功](https://img.youtube.com/vi/jftYuqhFGHw/hqdefault.jpg)](https://www.youtube.com/watch?v=jftYuqhFGHw)
 
-</td>
-<td align="center" width="50%">
+<br>
 
 **有鋪設機場圖，防禦成功**
 [![飛彈防禦，有鋪設機場圖，防禦成功](https://img.youtube.com/vi/NjgICdF_Sy0/hqdefault.jpg)](https://www.youtube.com/watch?v=NjgICdF_Sy0)
-
-
-
 
 </div>
 
 **有鋪設機場圖，防禦失敗，仍在調整參數**
 [![飛彈防禦，有鋪設機場圖，仍在調整參數](https://img.youtube.com/vi/G_V4sg_nWus/hqdefault.jpg)](https://www.youtube.com/watch?v=G_V4sg_nWus)
+
+<hr>
 
 ## 💻 程式碼 / Source Code
 
