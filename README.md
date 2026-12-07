@@ -34,59 +34,55 @@
 
 ## 💻 程式碼 / Source Code
 
-V15 程式分為玩具發射器控制、Arduino 雷達與電腦端顯示三個部分。
+V17 程式分為 Arduino 雷達、樹莓派轉送程式、NATS 雷達資料檢視器與電腦端雷達顯示四個部分。樹莓派把 Arduino 的雷達資料加上雷達位置後，經 NATS 傳到筆電，由電腦端顯示程式畫在世界座標雷達圖上。程式只接收與顯示資料，不控制發射器。
 
 ```text
-versions/
-└── v15/
-	├── launcher-controller/
-	│   ├── Program.cs
-	│   ├── MissileLauncherController.cs
-	│   ├── RadarLink.cs
-	│   └── ThunderController.csproj
-	├── arduino-radar/
-	│   └── mini_radar_FINAL_v15.ino
-	├── computer-display/
-	│   └── Arduino_Radar_Processing/
-	│       ├── Arduino_Radar_Processing.pde
-	│       └── data/OCRAExtended-30.vlw
-	└── README.md
-```
-
-### 玩具發射器控制程式
-
-[V15 原始碼與環境說明](versions/v15/README.md) · [C# 程式檔案](versions/v15/launcher-controller/)
-
-### Arduino 雷達
-
-[雷達韌體](versions/v15/arduino-radar/mini_radar_FINAL_v15.ino)
-
-### 電腦端雷達顯示
-
-[Processing 程式](versions/v15/computer-display/Arduino_Radar_Processing/Arduino_Radar_Processing.pde)
-
-### V16 程式碼
-
-V16 包含唯讀 NATS 雷達資料檢視器、Arduino 雷達程式及 Processing 電腦端顯示程式。檢視器不控制發射器。
-
-```text
-versions/v16/
+versions/v17/
+├── arduino-radar/
+│   └── mini_radar_FINAL_v17.ino
+├── raspberry-pi-forwarder/
+│   ├── radar_forwarder.py
+│   ├── radar-nats-forwarder.service
+│   └── README.md
 ├── radar-nats-viewer/
 │   ├── Program.cs
 │   ├── RadarNatsViewer.csproj
 │   └── README.md
-├── arduino-radar/
-│   └── mini_radar_FINAL_v15/
-│       └── mini_radar_FINAL_v15.ino
 └── computer-display/
-	└── Arduino_Radar_Processing/
-		├── Arduino_Radar_Processing.pde
-		└── data/OCRAExtended-30.vlw
+    └── radar_display_v17/
+        ├── radar_display_v17.pde
+        ├── README.md
+        ├── code/jnats-2.27.0.jar
+        └── data/OCRAExtended-30.vlw
 ```
 
-- [NATS 雷達資料檢視器及使用說明](versions/v16/radar-nats-viewer/README.md)
-- [Arduino 雷達程式](versions/v16/arduino-radar/mini_radar_FINAL_v15/mini_radar_FINAL_v15.ino)
-- [Processing 電腦端顯示程式](versions/v16/computer-display/Arduino_Radar_Processing/Arduino_Radar_Processing.pde)
+### 資料格式
+
+樹莓派發布到 NATS 主題 `radar.<名稱>.raw`（例如 `radar.pi1.raw`），每則訊息一行：
+
+`X,Y,Theta,角度,距離,是否有物體,掃描步進`（例如 `-200,0,90,97,68,1,8`）
+
+- `X`、`Y`：雷達位置，單位公分，可為負值。
+- `Theta`：雷達面向的方向，0–180 度，從 +X 軸逆時針計算。
+- 其餘四欄為 Arduino 原本輸出的資料。
+
+### Arduino 雷達
+
+[雷達韌體](versions/v17/arduino-radar/mini_radar_FINAL_v17.ino)
+
+### 樹莓派轉送程式
+
+[轉送程式與設定說明](versions/v17/raspberry-pi-forwarder/README.md) · [Python 程式](versions/v17/raspberry-pi-forwarder/radar_forwarder.py)
+
+### NATS 雷達資料檢視器
+
+[檢視器與使用說明](versions/v17/radar-nats-viewer/README.md) · [C# 程式](versions/v17/radar-nats-viewer/Program.cs)
+
+### 電腦端雷達顯示
+
+Processing 程式，接收 NATS 資料並顯示世界座標雷達圖（X −600～+600 cm、Y 0～800 cm），可同時顯示多台雷達。
+
+[使用說明](versions/v17/computer-display/radar_display_v17/README.md) · [Processing 程式](versions/v17/computer-display/radar_display_v17/radar_display_v17.pde)
 
 
 
