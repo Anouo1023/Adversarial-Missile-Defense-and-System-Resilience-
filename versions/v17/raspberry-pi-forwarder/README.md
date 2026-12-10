@@ -42,3 +42,15 @@ journalctl -u radar-nats-forwarder -n 5 --no-pager
 The log should show `Radar pose prefix: -200,0,90`. For another Raspberry Pi, use
 its own position values and change `SUBJECT` and the connection `name` in
 `radar_forwarder.py` (for example `radar.pi2.raw` and `radar-pi2`).
+
+Service files for the other Raspberry Pis (same `radar_forwarder.py`, only
+`SUBJECT` and `name` changed; each Pi keeps its own `token` file):
+
+| Pi | File | Login | Topic | X, Y, Theta |
+|---|---|---|---|---|
+| 2 | `radar-nats-forwarder-pi2.service` | `Oscar-2@192.168.50.45` | `radar.pi2.raw` | 150, 0, 90 |
+| 3 | `radar-nats-forwarder-pi3.service` | `oscar-3@192.168.50.152` | `radar.pi3.raw` | 250, 150, 180 |
+| 4 | `radar-nats-forwarder-pi4.service` | `oscar-4@192.168.50.218` | `radar.pi4.raw` | -250, 150, 0 |
+
+Each one is installed on its Pi as `/etc/systemd/system/radar-nats-forwarder.service`
+and the script and token live in `/home/<user>/radar-nats-forwarder/`.

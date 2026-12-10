@@ -43,6 +43,9 @@ versions/v17/
 ├── raspberry-pi-forwarder/
 │   ├── radar_forwarder.py
 │   ├── radar-nats-forwarder.service
+│   ├── radar-nats-forwarder-pi2.service
+│   ├── radar-nats-forwarder-pi3.service
+│   ├── radar-nats-forwarder-pi4.service
 │   └── README.md
 ├── radar-nats-viewer/
 │   ├── Program.cs
@@ -51,6 +54,7 @@ versions/v17/
 └── computer-display/
     └── radar_display_v17/
         ├── radar_display_v17.pde
+        ├── radar_display_4_radars.png
         ├── README.md
         ├── code/jnats-2.27.0.jar
         └── data/OCRAExtended-30.vlw
@@ -80,7 +84,9 @@ versions/v17/
 
 ### 電腦端雷達顯示
 
-Processing 程式，接收 NATS 資料並顯示世界座標雷達圖（X −600～+600 cm、Y 0～800 cm），可同時顯示多台雷達。
+Processing 程式，接收 NATS 資料並顯示世界座標雷達圖（X −250～+250 cm、Y 0～300 cm），最多可同時顯示四台雷達。雷達離線後，最後的回波殘影會存檔（`radar_echo_cache.csv`），下次開啟時自動載入，並標示 `NO SIGNAL`。
+
+![四台雷達同時顯示的畫面](versions/v17/computer-display/radar_display_v17/radar_display_4_radars.png)
 
 [使用說明](versions/v17/computer-display/radar_display_v17/README.md) · [Processing 程式](versions/v17/computer-display/radar_display_v17/radar_display_v17.pde)
 

@@ -1,7 +1,9 @@
 import io.nats.client.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.regex.Matcher;
@@ -16,10 +18,10 @@ final String DEFAULT_SUBJECT = "radar.*.raw";
 final int NO_SIGNAL_MS = 2000;
 
 // World map in cm: origin (0,0) at the bottom centre, X to the right, Y up.
-final float WORLD_X_MIN = -600;
-final float WORLD_X_MAX = 600;
-final float WORLD_Y_MAX = 800;
-final int GRID_CM = 100;
+final float WORLD_X_MIN = -250;
+final float WORLD_X_MAX = 250;
+final float WORLD_Y_MAX = 300;
+final int GRID_CM = 50;
 final float MAP_TOP_PX = 80;
 final float MAP_BOTTOM_RESERVE_PX = 260;  // axis labels and the radar info lines under the map
 
@@ -31,8 +33,16 @@ final int EDGE_CM = 116;
 final int TRAIL_LENGTH = 12;
 final int[] PALETTE = {0xFF62F51F, 0xFF1EC8FF, 0xFFFFA01E, 0xFFE060FF};
 
+// The last echoes of every radar are saved here (in the sketch folder) and reloaded at startup,
+// so the afterimage of a radar that is switched off stays on the map.
+final String CACHE_FILE = "radar_echo_cache.csv";
+final int CACHE_SAVE_MS = 2000;
+volatile boolean cacheDirty = false;
+int lastCacheSaveMs = 0;
+
 class Radar {
     String name;
+    int colorIndex;
     int col;
     volatile int x, y, theta, angle, distance, scanStep;
     volatile long lastMessageMs = -1;
@@ -44,9 +54,10 @@ class Radar {
     int[] trail = new int[TRAIL_LENGTH];
     volatile int trailCount = 0;
 
-    Radar(String name, int col) {
+    Radar(String name, int colorIndex) {
         this.name = name;
-        this.col = col;
+        this.colorIndex = colorIndex;
+        this.col = PALETTE[colorIndex];
     }
 
     void update(int x, int y, int theta, int angle, int distance, int scanStep) {
@@ -73,6 +84,7 @@ class Radar {
             trailCount++;
         }
         lastMessageMs = millis();
+        cacheDirty = true;
     }
 }
 
@@ -88,6 +100,7 @@ void setup() {
     size(1920, 1200);
     smooth();
     orcFont = loadFont("OCRAExtended-30.vlw");
+    loadCache();
     thread("connectNats");
 }
 
@@ -102,6 +115,88 @@ void draw()
     }
     DrawRadarInfo();
     DrawStatus();
+    if (cacheDirty && millis() - lastCacheSaveMs >= CACHE_SAVE_MS) {
+        saveCache();
+    }
+}
+
+// Restores radars and their afterimage from the last run; they show NO SIGNAL until live data arrives.
+void loadCache()
+{
+    String path = sketchPath(CACHE_FILE);
+    if (!new File(path).exists()) {
+        return;
+    }
+    String[] lines = loadStrings(path);
+    if (lines == null) {
+        return;
+    }
+    for (String line : lines) {
+        String[] f = split(line, ',');
+        try {
+            if (f[0].equals("R") && f.length == 9) {
+                Radar r = new Radar(f[1], Integer.parseInt(f[2]) % PALETTE.length);
+                r.x = Integer.parseInt(f[3]);
+                r.y = Integer.parseInt(f[4]);
+                r.theta = Integer.parseInt(f[5]);
+                r.angle = Integer.parseInt(f[6]);
+                r.distance = Integer.parseInt(f[7]);
+                r.scanStep = Integer.parseInt(f[8]);
+                radars.put(r.name, r);
+            } else if (f[0].equals("E") && f.length == 6) {
+                Radar r = radars.get(f[1]);
+                int a = Integer.parseInt(f[2]);
+                if (r != null && a >= 0 && a <= 180) {
+                    r.echoX[a] = Float.parseFloat(f[3]);
+                    r.echoY[a] = Float.parseFloat(f[4]);
+                    r.echoNear[a] = f[5].equals("1");
+                    r.echoSet[a] = true;
+                }
+            } else if (f[0].equals("T") && f.length >= 2) {
+                Radar r = radars.get(f[1]);
+                if (r != null) {
+                    int n = min(f.length - 2, TRAIL_LENGTH);
+                    for (int i = 0; i < n; i++) {
+                        r.trail[i] = constrain(Integer.parseInt(f[2 + i]), 0, 180);
+                    }
+                    r.trailCount = n;
+                }
+            }
+        } catch (NumberFormatException e) {
+            // Skip damaged cache lines.
+        }
+    }
+}
+
+void saveCache()
+{
+    cacheDirty = false;
+    lastCacheSaveMs = millis();
+    ArrayList<String> lines = new ArrayList<String>();
+    for (Radar r : radars.values()) {
+        lines.add("R," + r.name + "," + r.colorIndex + "," + r.x + "," + r.y + "," + r.theta
+            + "," + r.angle + "," + r.distance + "," + r.scanStep);
+        for (int a = 0; a <= 180; a++) {
+            if (r.echoSet[a]) {
+                lines.add("E," + r.name + "," + a + "," + r.echoX[a] + "," + r.echoY[a] + ","
+                    + (r.echoNear[a] ? 1 : 0));
+            }
+        }
+        StringBuilder trailLine = new StringBuilder("T," + r.name);
+        for (int i = 0; i < r.trailCount; i++) {
+            trailLine.append(",").append(r.trail[i]);
+        }
+        lines.add(trailLine.toString());
+    }
+    try {
+        // Write a temp file first so a crash never leaves a half-written cache.
+        Path file = Paths.get(sketchPath(CACHE_FILE));
+        Path temp = Paths.get(sketchPath(CACHE_FILE + ".tmp"));
+        Files.write(temp, lines, StandardCharsets.UTF_8);
+        Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+    } catch (Exception e) {
+        println("Could not save radar cache: " + e.getMessage());
+    }
 }
 
 // Runs on its own thread (started by setup) so the window never blocks on the network.
@@ -179,7 +274,7 @@ void handleRadarMessage(String subject, byte[] payload)
         String name = radarName(subject);
         Radar radar = radars.get(name);
         if (radar == null) {
-            radar = new Radar(name, PALETTE[radars.size() % PALETTE.length]);
+            radar = new Radar(name, radars.size() % PALETTE.length);
             radars.put(name, radar);
         }
         radar.update(radarX, radarY, radarTheta, angle, distance, scanStep);
@@ -222,6 +317,9 @@ String readTokenFromLocalServerConfig()
 void dispose()
 {
     closing = true;
+    if (cacheDirty) {
+        saveCache();
+    }
     try {
         if (natsConnection != null) {
             natsConnection.close();
