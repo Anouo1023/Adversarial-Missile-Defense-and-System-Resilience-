@@ -1,0 +1,18 @@
+[Unit]
+Description=Arduino radar to NATS forwarder
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=oscar-3
+WorkingDirectory=/home/oscar-3/radar-nats-forwarder
+Environment=RADAR_X=250
+Environment=RADAR_Y=150
+Environment=RADAR_THETA=180
+ExecStart=/home/oscar-3/radar-nats-forwarder/venv/bin/python -u /home/oscar-3/radar-nats-forwarder/radar_forwarder.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -48,12 +48,12 @@
 
 ## 💻 程式碼 / Source Code
 
-V17 程式分為 Arduino 雷達、樹莓派轉送程式、NATS 雷達資料檢視器與電腦端雷達顯示四個部分。樹莓派把 Arduino 的雷達資料加上雷達位置後，經 NATS 傳到筆電，由電腦端顯示程式畫在世界座標雷達圖上。程式只接收與顯示資料，不控制發射器。
+V18 程式分為 Arduino 雷達、樹莓派轉送程式、NATS 雷達資料檢視器與電腦端雷達顯示四個部分。樹莓派把 Arduino 的雷達資料加上雷達位置後，經 NATS 傳到筆電，由電腦端顯示程式畫在世界座標雷達圖上。程式只接收與顯示資料，不控制發射器。
 
 ```text
-versions/v17/
+versions/v18/
 ├── arduino-radar/
-│   └── mini_radar_FINAL_v17.ino
+│   └── mini_radar_FINAL_v18.ino
 ├── raspberry-pi-forwarder/
 │   ├── radar_forwarder.py
 │   ├── radar-nats-forwarder.service
@@ -66,19 +66,24 @@ versions/v17/
 │   ├── RadarNatsViewer.csproj
 │   └── README.md
 └── computer-display/
-    └── radar_display_v17/
-        ├── radar_display_v17.pde
-        ├── radar_display_4_radars.png
+    └── radar_display_v18/
+        ├── radar_display_v18.pde
         ├── README.md
         ├── code/jnats-2.27.0.jar
         └── data/OCRAExtended-30.vlw
 ```
 
+### V18 相對 V17 的修改
+
+- 世界地圖範圍縮小為 X −150～+150 cm、Y 0～150 cm。
+- 雷達座標對應調整：Pi1 (0, 0, 90°)、Pi2 (100, 0, 90°)、Pi4 (−150, 95, 0°)；以約 100 cm 偵測半徑估算，三台覆蓋地圖約 75%。Pi3 不在 V18 配置中。
+- 電腦端顯示程式：雷達回報的位置或朝向改變時，自動清除該雷達舊座標下的殘影回波。
+
 ### 資料格式
 
 樹莓派發布到 NATS 主題 `radar.<名稱>.raw`（例如 `radar.pi1.raw`），每則訊息一行：
 
-`X,Y,Theta,角度,距離,是否有物體,掃描步進`（例如 `-200,0,90,97,68,1,8`）
+`X,Y,Theta,角度,距離,是否有物體,掃描步進`（例如 `0,0,90,97,68,1,8`）
 
 - `X`、`Y`：雷達位置，單位公分，可為負值。
 - `Theta`：雷達面向的方向，0–180 度，從 +X 軸逆時針計算。
@@ -86,23 +91,21 @@ versions/v17/
 
 ### Arduino 雷達
 
-[雷達韌體](versions/v17/arduino-radar/mini_radar_FINAL_v17.ino)
+[雷達韌體](versions/v18/arduino-radar/mini_radar_FINAL_v18.ino)
 
 ### 樹莓派轉送程式
 
-[轉送程式與設定說明](versions/v17/raspberry-pi-forwarder/README.md) · [Python 程式](versions/v17/raspberry-pi-forwarder/radar_forwarder.py)
+[轉送程式與設定說明](versions/v18/raspberry-pi-forwarder/README.md) · [Python 程式](versions/v18/raspberry-pi-forwarder/radar_forwarder.py)
 
 ### NATS 雷達資料檢視器
 
-[檢視器與使用說明](versions/v17/radar-nats-viewer/README.md) · [C# 程式](versions/v17/radar-nats-viewer/Program.cs)
+[檢視器與使用說明](versions/v18/radar-nats-viewer/README.md) · [C# 程式](versions/v18/radar-nats-viewer/Program.cs)
 
 ### 電腦端雷達顯示
 
-Processing 程式，接收 NATS 資料並顯示世界座標雷達圖（X −250～+250 cm、Y 0～300 cm），最多可同時顯示四台雷達。雷達離線後，最後的回波殘影會存檔（`radar_echo_cache.csv`），下次開啟時自動載入，並標示 `NO SIGNAL`。
+Processing 程式，接收 NATS 資料並顯示世界座標雷達圖（X −150～+150 cm、Y 0～150 cm），最多可同時顯示四台雷達。雷達離線後，最後的回波殘影會存檔（`radar_echo_cache.csv`），下次開啟時自動載入，並標示 `NO SIGNAL`。
 
-![四台雷達同時顯示的畫面](versions/v17/computer-display/radar_display_v17/radar_display_4_radars.png)
-
-[使用說明](versions/v17/computer-display/radar_display_v17/README.md) · [Processing 程式](versions/v17/computer-display/radar_display_v17/radar_display_v17.pde)
+[使用說明](versions/v18/computer-display/radar_display_v18/README.md) · [Processing 程式](versions/v18/computer-display/radar_display_v18/radar_display_v18.pde)
 
 
 
