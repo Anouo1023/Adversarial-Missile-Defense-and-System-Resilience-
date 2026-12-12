@@ -42,6 +42,12 @@
 
 [![螢幕顯示世界地圖Demo](https://img.youtube.com/vi/A7LHXy84nFE/hqdefault.jpg)](https://www.youtube.com/watch?v=A7LHXy84nFE)
 
+<br>
+
+**實體配置世界地圖 Demo**
+
+[![實體配置世界地圖Demo](https://img.youtube.com/vi/tZ8WBeI-cwQ/hqdefault.jpg)](https://www.youtube.com/watch?v=tZ8WBeI-cwQ)
+
 
 </div>
 <hr>
