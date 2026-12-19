@@ -48,6 +48,17 @@
 
 [![實體配置世界地圖Demo](https://img.youtube.com/vi/tZ8WBeI-cwQ/hqdefault.jpg)](https://www.youtube.com/watch?v=tZ8WBeI-cwQ)
 
+<br>
+
+**減少雷達後使用LLM調整座標**
+
+[![減少雷達後使用LLM調整座標](https://img.youtube.com/vi/ibXFlop0Dmw/hqdefault.jpg)](https://www.youtube.com/watch?v=ibXFlop0Dmw)
+
+<br>
+
+**增加雷達後使用LLM調整座標**
+
+[![增加雷達後使用LLM調整座標](https://img.youtube.com/vi/upyx3wjwCiQ/hqdefault.jpg)](https://www.youtube.com/watch?v=upyx3wjwCiQ)
 
 </div>
 <hr>
