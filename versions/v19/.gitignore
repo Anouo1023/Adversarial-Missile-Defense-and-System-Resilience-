@@ -1,0 +1,22 @@
+# ---- Secrets: never commit these ----
+.env
+*.key
+nats.conf
+token
+
+# ---- .NET build output and Visual Studio ----
+bin/
+obj/
+.vs/
+*.user
+
+# ---- Python ----
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# ---- Runtime data ----
+radar_echo_cache.csv*
+plans-*.jsonl

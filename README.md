@@ -54,12 +54,13 @@
 
 ## 💻 程式碼 / Source Code
 
-V18 程式分為 Arduino 雷達、樹莓派轉送程式、NATS 雷達資料檢視器與電腦端雷達顯示四個部分。樹莓派把 Arduino 的雷達資料加上雷達位置後，經 NATS 傳到筆電，由電腦端顯示程式畫在世界座標雷達圖上。程式只接收與顯示資料，不控制發射器。
+V19 程式分為 Arduino 雷達、樹莓派轉送程式、NATS 雷達資料檢視器、電腦端雷達顯示，以及新增的覆蓋監控（C#）與 LLM 服務（Python）。樹莓派把 Arduino 的雷達資料加上雷達位置後，經 NATS 傳到筆電。覆蓋監控追蹤每台雷達的連線狀態，在雷達離線、恢復或新增時重新規劃雷達位置，讓場地覆蓋率盡可能提高；LLM 也會提出候選配置，與一般演算法比較並記錄成實驗數據。電腦端顯示程式把雷達畫在世界座標雷達圖上，並依計畫移動雷達。程式只提供位置建議，不控制馬達，也不控制發射器。
 
 ```text
-versions/v18/
+versions/v19/
 ├── arduino-radar/
-│   └── mini_radar_FINAL_v18.ino
+│   ├── mini_radar_FINAL_v19/mini_radar_FINAL_v19.ino
+│   └── mini_radar_FINAL_v19_newkit/mini_radar_FINAL_v19_newkit.ino
 ├── raspberry-pi-forwarder/
 │   ├── radar_forwarder.py
 │   ├── radar-nats-forwarder.service
@@ -71,19 +72,26 @@ versions/v18/
 │   ├── Program.cs
 │   ├── RadarNatsViewer.csproj
 │   └── README.md
-└── computer-display/
-    └── radar_display_v18/
-        ├── radar_display_v18.pde
-        ├── README.md
-        ├── code/jnats-2.27.0.jar
-        └── data/OCRAExtended-30.vlw
+├── computer-display/
+│   └── radar_display_v19/
+│       ├── radar_display_v19.pde
+│       ├── README.md
+│       ├── code/jnats-2.27.0.jar
+│       └── data/OCRAExtended-30.vlw
+├── RadarCoverageMonitor/      覆蓋監控（C#）：監控視窗、心跳、覆蓋率、演算法、實驗紀錄
+├── coverage-llm/              LLM 服務（Python）：向 OpenAI 要候選配置
+├── shared-test-data/          C# 與 Python 共用的測試資料
+├── docs/                      規格文件
+└── README.md
 ```
 
-### V18 相對 V17 的修改
+### V19 相對 V18 的修改
 
-- 世界地圖範圍縮小為 X −150～+150 cm、Y 0～150 cm。
-- 雷達座標對應調整：Pi1 (0, 0, 90°)、Pi2 (100, 0, 90°)、Pi4 (−150, 95, 0°)；以約 100 cm 偵測半徑估算，三台覆蓋地圖約 75%。Pi3 不在 V18 配置中。
-- 電腦端顯示程式：雷達回報的位置或朝向改變時，自動清除該雷達舊座標下的殘影回波。
+- 樹莓派轉送程式：NATS 主題與連線名稱由環境變數 `RADAR_ID` 決定，四台各有自己的 service 檔；Pi3 的座標改為 (150, 95, 180°)。
+- 新增覆蓋監控 `RadarCoverageMonitor`：5 秒沒有有效資料判定離線，恢復後穩定 10 秒才算在線；以 5 cm 網格估算覆蓋率（估算值）；同一軌道的雷達至少相距 30 cm；最多 5 台。
+- 新增 LLM 服務 `coverage-llm`：用 LangGraph 向 OpenAI 要候選配置。LLM 的結果一律由 C# 重新驗證並重算覆蓋率；逾時或無效時採用演算法方案。
+- 電腦端顯示程式：不再保留殘影，開啟時沒有雷達；雷達 5 秒沒資料就從畫面移除；依監控的計畫座標顯示雷達並滑過去。
+- 新增 Arduino 新版套件版本（Adafruit ST7735）；舊版韌體與 V18 完全相同。
 
 ### 資料格式
 
@@ -97,21 +105,25 @@ versions/v18/
 
 ### Arduino 雷達
 
-[雷達韌體](versions/v18/arduino-radar/mini_radar_FINAL_v18.ino)
+[舊版套件韌體](versions/v19/arduino-radar/mini_radar_FINAL_v19/mini_radar_FINAL_v19.ino) · [新版套件韌體](versions/v19/arduino-radar/mini_radar_FINAL_v19_newkit/mini_radar_FINAL_v19_newkit.ino)
 
 ### 樹莓派轉送程式
 
-[轉送程式與設定說明](versions/v18/raspberry-pi-forwarder/README.md) · [Python 程式](versions/v18/raspberry-pi-forwarder/radar_forwarder.py)
+[轉送程式與設定說明](versions/v19/raspberry-pi-forwarder/README.md) · [Python 程式](versions/v19/raspberry-pi-forwarder/radar_forwarder.py)
 
 ### NATS 雷達資料檢視器
 
-[檢視器與使用說明](versions/v18/radar-nats-viewer/README.md) · [C# 程式](versions/v18/radar-nats-viewer/Program.cs)
+[檢視器與使用說明](versions/v19/radar-nats-viewer/README.md) · [C# 程式](versions/v19/radar-nats-viewer/Program.cs)
+
+### 覆蓋監控與 LLM 服務
+
+[V19 總說明](versions/v19/README.md) · [覆蓋監控（C#）](versions/v19/RadarCoverageMonitor/README.md) · [LLM 服務（Python）](versions/v19/coverage-llm/README.md) · [規格](versions/v19/docs/v19-radar-coverage-spec.md)
 
 ### 電腦端雷達顯示
 
-Processing 程式，接收 NATS 資料並顯示世界座標雷達圖（X −150～+150 cm、Y 0～150 cm），最多可同時顯示四台雷達。雷達離線後，最後的回波殘影會存檔（`radar_echo_cache.csv`），下次開啟時自動載入，並標示 `NO SIGNAL`。
+Processing 程式，接收 NATS 資料並顯示世界座標雷達圖（X −150～+150 cm、Y 0～150 cm），最多可同時顯示四台雷達。不保留殘影：開啟時沒有雷達，雷達 5 秒沒資料就從畫面移除；也會訂閱覆蓋監控的計畫，讓雷達滑到建議座標。
 
-[使用說明](versions/v18/computer-display/radar_display_v18/README.md) · [Processing 程式](versions/v18/computer-display/radar_display_v18/radar_display_v18.pde)
+[使用說明](versions/v19/computer-display/radar_display_v19/README.md) · [Processing 程式](versions/v19/computer-display/radar_display_v19/radar_display_v19.pde)
 
 
 

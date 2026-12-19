@@ -1,0 +1,15 @@
+{
+  "request_id": "sample-request-1",
+  "state_version": 1,
+  "trigger": "offline",
+  "field": { "x_min": -150, "x_max": 150, "y_min": 0, "y_max": 150, "grid_cm": 5 },
+  "min_gap_cm": 30,
+  "radars": [
+    { "id": "pi1", "online": true, "unstable": false, "rail": { "axis": "x", "fixed": 0, "min": -150, "max": 150 }, "theta": 90, "radius": 100, "current": { "x": 0, "y": 0 } },
+    { "id": "pi2", "online": true, "unstable": false, "rail": { "axis": "x", "fixed": 0, "min": -150, "max": 150 }, "theta": 90, "radius": 100, "current": { "x": 100, "y": 0 } },
+    { "id": "pi3", "online": false, "unstable": false, "rail": { "axis": "y", "fixed": 150, "min": 0, "max": 150 }, "theta": 180, "radius": 100, "current": { "x": 150, "y": 95 } },
+    { "id": "pi4", "online": true, "unstable": false, "rail": { "axis": "y", "fixed": -150, "min": 0, "max": 150 }, "theta": 0, "radius": 100, "current": { "x": -150, "y": 95 } }
+  ],
+  "operator_goal": "protect the upper left",
+  "baseline": { "layout": { "pi1": 0, "pi2": 100, "pi4": 95 }, "coverage": 0.7527777777777778 }
+}

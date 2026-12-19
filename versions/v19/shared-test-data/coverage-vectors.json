@@ -1,0 +1,40 @@
+{
+  "description": "Expected covered-cell counts. The C# and Python coverage calculations must both reproduce these numbers.",
+  "field": { "x_min": -150, "x_max": 150, "y_min": 0, "y_max": 150, "grid_cm": 5 },
+  "total_cells": 1800,
+  "cases": [
+    { "name": "single bottom radar at origin", "placements": [{ "x": 0, "y": 0, "theta": 90, "radius": 100 }], "covered_cells": 632 },
+    { "name": "same radar twice counts once", "placements": [{ "x": 0, "y": 0, "theta": 90, "radius": 100 }, { "x": 0, "y": 0, "theta": 90, "radius": 100 }], "covered_cells": 632 },
+    { "name": "bottom radar near the left edge is cut off", "placements": [{ "x": -150, "y": 0, "theta": 90, "radius": 100 }], "covered_cells": 316 },
+    { "name": "bottom radar fully inside the field", "placements": [{ "x": -50, "y": 0, "theta": 90, "radius": 100 }], "covered_cells": 632 },
+    { "name": "pi4 on the left edge", "placements": [{ "x": -150, "y": 95, "theta": 0, "radius": 100 }], "covered_cells": 521 },
+    { "name": "pi3 on the right edge", "placements": [{ "x": 150, "y": 95, "theta": 180, "radius": 100 }], "covered_cells": 521 },
+    { "name": "pi1 and pi2 default", "placements": [{ "x": 0, "y": 0, "theta": 90, "radius": 100 }, { "x": 100, "y": 0, "theta": 90, "radius": 100 }], "covered_cells": 892 },
+    {
+      "name": "all four default radars",
+      "placements": [
+        { "x": 0, "y": 0, "theta": 90, "radius": 100 },
+        { "x": 100, "y": 0, "theta": 90, "radius": 100 },
+        { "x": 150, "y": 95, "theta": 180, "radius": 100 },
+        { "x": -150, "y": 95, "theta": 0, "radius": 100 }
+      ],
+      "covered_cells": 1560
+    },
+    { "name": "radar inside the field faces up", "placements": [{ "x": 0, "y": 75, "theta": 90, "radius": 100 }], "covered_cells": 540 },
+    {
+      "name": "five radars",
+      "placements": [
+        { "x": -100, "y": 0, "theta": 90, "radius": 100 },
+        { "x": 0, "y": 0, "theta": 90, "radius": 100 },
+        { "x": 100, "y": 0, "theta": 90, "radius": 100 },
+        { "x": 150, "y": 95, "theta": 180, "radius": 100 },
+        { "x": -150, "y": 95, "theta": 0, "radius": 100 }
+      ],
+      "covered_cells": 1562
+    },
+    { "name": "heading 45 degrees (tolerance on the diagonal)", "placements": [{ "x": 0, "y": 0, "theta": 45, "radius": 100 }], "covered_cells": 481 },
+    { "name": "heading 135 degrees", "placements": [{ "x": 0, "y": 0, "theta": 135, "radius": 100 }], "covered_cells": 481 },
+    { "name": "smaller radius", "placements": [{ "x": 0, "y": 0, "theta": 90, "radius": 60 }], "covered_cells": 224 },
+    { "name": "no radar", "placements": [], "covered_cells": 0 }
+  ]
+}
