@@ -130,6 +130,12 @@ versions/v19/
 
 [V19 總說明](versions/v19/README.md) · [覆蓋監控（C#）](versions/v19/RadarCoverageMonitor/README.md) · [LLM 服務（Python）](versions/v19/coverage-llm/README.md) · [規格](versions/v19/docs/v19-radar-coverage-spec.md)
 
+**LLM 思考強度實測**（`gpt-6-luna`，同一份請求，每種強度各跑一次）：
+
+![LLM 思考強度比較：耗時與候選覆蓋率](versions/v19/docs/images/reasoning-effort-comparison.png)
+
+每種強度只測了一次，結果有隨機性，不能當作統計結論；請求帶有「優先保護左上角」的操作員目標，會讓候選偏向左上而壓低純覆蓋率。覆蓋率皆為 5 cm 網格估算值，由 C# 重新計算。在 30 秒限制內建議使用 `low`。
+
 ### 電腦端雷達顯示
 
 Processing 程式，接收 NATS 資料並顯示世界座標雷達圖（X −150～+150 cm、Y 0～150 cm），最多可同時顯示四台雷達。不保留殘影：開啟時沒有雷達，雷達 5 秒沒資料就從畫面移除；也會訂閱覆蓋監控的計畫，讓雷達滑到建議座標。
